@@ -43,7 +43,7 @@ src/                  全部源码（C#，无解决方案文件）
   Pop.xaml, Bird.xaml 界面与图标资源
   Smoke.cs 等          单独编译的验证脚本（不在构建脚本内）
 构建.ps1              使用 .NET Framework 4 自带 csc.exe 编译两个 exe
-夜莺/                 成品运行目录（仅跟踪 使用说明.txt，其余由 .gitignore 排除）
+夜莺/                 成品运行目录（模型、DLL、FLAC 编码器、许可、说明已入库；exe 由 构建.ps1 生成；录音库不入库）
 夜莺-便携版.zip        打包好的可运行便携包（未入库）
 deps/                 开发临时产物：依赖包、模型下载、测试输出（未入库）
 ```
@@ -61,9 +61,20 @@ deps/                 开发临时产物：依赖包、模型下载、测试输�
 - `夜莺\处理器.exe`：转写/混音/编码后端（`src\Parts.cs` + `src\Worker.cs`）
 - `夜莺\夜莺.exe`：WPF 主程序（其余源码与 4 个 XAML 资源）
 
-## 运行环境（仓库不含模型和二进制）
+## 运行环境与模型（Git LFS）
 
-本仓库只包含源码、构建脚本、说明和截图。完整运行还需要在 `夜莺\` 下准备：
+克隆仓库即可获得全部运行依赖：识别/声纹模型、DLL、FLAC 编码器和许可文本都已纳入版本库，大文件由 **Git LFS** 托管（见 `.gitattributes`）：
+
+```powershell
+git lfs install          # 每台电脑执行一次，安装 Git LFS 钩子
+git clone https://github.com/caojin24/yeying.git
+cd yeying
+.\构建.ps1               # 编译出 夜莺\夜莺.exe 和 夜莺\处理器.exe
+```
+
+如果没有安装 Git LFS 就克隆，`*.onnx`、`*.dll` 会变成几百字节的指针文件；安装后执行 `git lfs install && git lfs pull` 即可补全。`夜莺\录音库\`（个人录音）不在仓库中。
+
+`夜莺\` 中随仓库提供的文件：
 
 | 文件 | 说明 |
 |---|---|
@@ -74,9 +85,9 @@ deps/                 开发临时产物：依赖包、模型下载、测试输�
 | `NAudio.dll` | [NAudio](https://github.com/naudio/NAudio) 1.10.0 |
 | `sherpa-onnx.dll`、`sherpa-onnx-c-api.dll`、`onnxruntime.dll` | sherpa-onnx 1.13.8 及其 ONNX Runtime 依赖 |
 | `flac.exe`、`libFLAC.dll` | FLAC 1.4.3 编码器 |
-| `夜莺.exe`、`处理器.exe` | 运行 `构建.ps1` 生成 |
+| `夜莺.exe`、`处理器.exe` | 运行 `构建.ps1` 生成（未入库） |
 
-获取方式：直接使用发布页的便携包解压后替换新编译的 exe，或把已有的 `夜莺\` 运行目录（不含 `录音库\`）复制进项目目录。模型也可按上表文件名从各自的官方发布页下载。各组件许可原文见 `夜莺\许可\`。
+`夜莺\许可\` 中保留了各第三方组件的许可原文。模型文件较大（合计约 272 MB），依赖 GitHub 的 LFS 免费额度；如果克隆时下载受限，可按上表文件名从各自的官方发布页获取并放入 `夜莺\models\`。
 
 ## 使用
 
