@@ -8,7 +8,7 @@ class BatchTest {
  static string folder;
  static void Run(string args){
    var t=Stopwatch.StartNew();
-   using(var p=Process.Start(new ProcessStartInfo(Path.GetFullPath("夜莺/处理器.exe"),"\""+folder+"\" "+args){
+   using(var p=Process.Start(new ProcessStartInfo(Path.GetFullPath("yeying/处理器.exe"),"\""+folder+"\" "+args){
      UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true
    })){
      string log=p.StandardOutput.ReadToEnd();p.WaitForExit();

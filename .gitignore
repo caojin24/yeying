@@ -1,17 +1,17 @@
 # 开发临时产物（依赖包、模型压缩包、测试输出、旧版快照）
 deps/
 
-# 成品运行目录：只跟踪运行必需的模型、DLL、编码器、许可和说明（大文件走 Git LFS，见 .gitattributes）
-夜莺/*
-!夜莺/使用说明.txt
-!夜莺/models/
-!夜莺/许可/
-!夜莺/*.dll
-!夜莺/flac.exe
+# 运行目录：只跟踪运行必需的模型、DLL、编码器、许可和说明（大文件走 Git LFS，见 .gitattributes）
+yeying/*
+!yeying/使用说明.txt
+!yeying/models/
+!yeying/许可/
+!yeying/*.dll
+!yeying/flac.exe
 
 # 可执行文件由 构建.ps1 生成，不纳入版本库
-夜莺/夜莺.exe
-夜莺/处理器.exe
+yeying/夜莺.exe
+yeying/处理器.exe
 
 # 导出与压缩包
 导出/

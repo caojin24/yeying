@@ -41,40 +41,92 @@ src/                  全部源码（C#，无解决方案文件）
   Export.cs           导出（TXT/Markdown/DOCX）
   Recycle.cs          移入回收站
   Pop.xaml, Bird.xaml 界面与图标资源
+  bird.ico            程序图标
   Smoke.cs 等          单独编译的验证脚本（不在构建脚本内）
 构建.ps1              使用 .NET Framework 4 自带 csc.exe 编译两个 exe
-夜莺/                 成品运行目录（模型、DLL、FLAC 编码器、许可、说明已入库；exe 由 构建.ps1 生成；录音库不入库）
+yeying/               运行目录（模型、DLL、FLAC 编码器、许可、说明已入库；exe 由 构建.ps1 生成；录音库不入库）
 夜莺-便携版.zip        打包好的可运行便携包（未入库）
 deps/                 开发临时产物：依赖包、模型下载、测试输出（未入库）
 ```
 
-## 构建
+## 克隆之后的处理步骤
 
-需要 Windows x64 和 .NET Framework 4（`csc.exe` 随系统自带）。
+仓库已通过 **Git LFS** 托管识别模型和运行库（约 295 MB），clone 下来后按下面步骤即可运行。
+
+### 1. 安装 Git 和 Git LFS
+
+Windows 上安装 [Git for Windows](https://git-scm.com/download/win)（自带 `git-lfs`），或：
 
 ```powershell
-.\构建.ps1
+winget install --id Git.Git -e --source winget
 ```
 
-会生成：
+新开一个终端确认两者可用：
 
-- `夜莺\处理器.exe`：转写/混音/编码后端（`src\Parts.cs` + `src\Worker.cs`）
-- `夜莺\夜莺.exe`：WPF 主程序（其余源码与 4 个 XAML 资源）
+```powershell
+git --version
+git lfs version
+```
 
-## 运行环境与模型（Git LFS）
-
-克隆仓库即可获得全部运行依赖：识别/声纹模型、DLL、FLAC 编码器和许可文本都已纳入版本库，大文件由 **Git LFS** 托管（见 `.gitattributes`）：
+### 2. 克隆仓库
 
 ```powershell
 git lfs install          # 每台电脑执行一次，安装 Git LFS 钩子
 git clone https://github.com/caojin24/yeying.git
 cd yeying
-.\构建.ps1               # 编译出 夜莺\夜莺.exe 和 夜莺\处理器.exe
 ```
 
-如果没有安装 Git LFS 就克隆，`*.onnx`、`*.dll` 会变成几百字节的指针文件；安装后执行 `git lfs install && git lfs pull` 即可补全。`夜莺\录音库\`（个人录音）不在仓库中。
+克隆过程中会自动下载 `yeying/models/` 下的模型和 `yeying/*.dll`。`yeying/录音库/`（个人录音）不在仓库中，首次运行时会自动创建。
 
-`夜莺\` 中随仓库提供的文件：
+### 3. 确认模型已完整下载
+
+```powershell
+Get-ChildItem yeying\models | Select-Object Name, Length
+```
+
+正常大小：`model.int8.onnx` 约 228 MB、`embed.onnx` 约 38 MB、`model.onnx` 约 5.7 MB、`tokens.txt` 约 0.3 MB。如果是克隆时没装 LFS，这些文件只有几百字节（指针文件），补装后执行：
+
+```powershell
+git lfs install
+git lfs pull
+```
+
+### 4. 编译
+
+需要 Windows x64 和 .NET Framework 4（`csc.exe` 随 Windows 自带，无需安装 Visual Studio）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\构建.ps1
+```
+
+生成 `yeying\夜莺.exe`（主程序）和 `yeying\处理器.exe`（转写后端）。如果提示脚本被禁止运行，用上面的 `-ExecutionPolicy Bypass` 方式即可。
+
+### 5. 运行
+
+```powershell
+.\yeying\夜莺.exe
+```
+
+首次运行建议：
+
+1. 单击托盘鸟图标打开小窗，点齿轮进入"设置"，选择麦克风和电脑声音设备；
+2. 试录十几秒并回听，确认两路音量条都有变化；
+3. 点"开始录音"→"结束录音"，等待转写完成，点"打开主窗口"查看逐字稿；
+4. 如需 Claude 总结：安装并登录 Claude Code（`claude auth status` 检查），便携版不含 CLI。
+
+详细操作见 [`yeying/使用说明.txt`](yeying/使用说明.txt)。
+
+### 常见问题
+
+- **`yeying/models` 里文件只有几百字节**：没走 LFS，执行 `git lfs install && git lfs pull`。
+- **`git: command not found`**：Git 未安装或终端是在安装前打开的，重开终端再试。
+- **`夜莺.exe` 被 SmartScreen 拦截**：选择"更多信息 → 仍要运行"（自编译程序无签名）。
+- **无法识别人声 / 提示没有模型**：确认在 `yeying\` 目录下运行且 `models\` 完整；查看 `yeying\录音库\<会议>\error.log` 或 `后台转写.log`。
+- **LFS 流量受限**：GitHub 免费账户 LFS 流量为每月 1 GB，约够完整克隆 3 次。可稍后重试，或按下方表格从官方发布页手动下载模型放入 `yeying\models\`。
+
+## 运行环境与模型（Git LFS）
+
+`yeying\` 中随仓库提供的文件：
 
 | 文件 | 说明 |
 |---|---|
@@ -87,13 +139,11 @@ cd yeying
 | `flac.exe`、`libFLAC.dll` | FLAC 1.4.3 编码器 |
 | `夜莺.exe`、`处理器.exe` | 运行 `构建.ps1` 生成（未入库） |
 
-`夜莺\许可\` 中保留了各第三方组件的许可原文。模型文件较大（合计约 272 MB），依赖 GitHub 的 LFS 免费额度；如果克隆时下载受限，可按上表文件名从各自的官方发布页获取并放入 `夜莺\models\`。
+`yeying\许可\` 中保留了各第三方组件的许可原文。模型文件较大（合计约 272 MB），依赖 GitHub 的 LFS 免费额度；如果克隆时下载受限，可按上表文件名从各自的官方发布页获取并放入 `yeying\models\`。
 
-## 使用
+## 使用要点
 
-详细说明见 [`夜莺/使用说明.txt`](夜莺/使用说明.txt)，要点：
-
-1. 将 `夜莺\` 整个文件夹放在有写入权限、空间充足的本地磁盘，双击 `夜莺.exe`。
+1. 将 `yeying\` 整个文件夹放在有写入权限、空间充足的本地磁盘，双击 `夜莺.exe`。
 2. 单击托盘鸟图标打开小窗；右键托盘可打开主窗口或退出。全局热键 `Ctrl+Alt+R` 开始/结束录音，`Ctrl+Alt+P` 暂停/继续（被占用时不生效）。
 3. 在"设置"中选好麦克风和电脑声音设备，先试录十几秒回听；录音前请告知参会人并征得同意。
 4. 录音中按"标记重点"会记录时间点，打开该场逐字稿时对应段落自动加星。
@@ -104,7 +154,7 @@ cd yeying
 
 ## 单场录音目录格式
 
-`夜莺\录音库\<yyyy-MM-dd HH时mm分ss秒>\`：
+`yeying\录音库\<yyyy-MM-dd HH时mm分ss秒>\`：
 
 - `本地.wav` / `远程.wav`（超过 30 分钟后接 `.part000002.wav` …）
 - `完整录音.wav` / `完整录音.flac`、`本地.flac`、`远程.flac`
@@ -122,4 +172,4 @@ cd yeying
 - [pyannote segmentation 3.0](https://github.com/pyannote/pyannote-audio)
 - [FLAC](https://downloads.xiph.org/releases/flac/flac-1.4.3.tar.xz) 1.4.3
 
-各第三方组件的许可文本见 `夜莺\许可\` 目录。
+各第三方组件的许可文本见 `yeying\许可\` 目录。
