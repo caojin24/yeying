@@ -1,0 +1,89 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="夜莺 · Claude 会议总结" Width="750" Height="678" MinWidth="620" MinHeight="530" WindowStartupLocation="CenterOwner" Background="#F6F8FC" Foreground="#15203B" FontFamily="Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True">
+<Window.Resources>
+ <Style TargetType="Button">
+  <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="#485B7A"/><Setter Property="Padding" Value="14,9"/><Setter Property="Background" Value="#EBEFF7"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+   <Border x:Name="box" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}"><ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/></Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="box" Property="Opacity" Value=".8"/></Trigger>
+    <Trigger Property="IsPressed" Value="True"><Setter TargetName="box" Property="Opacity" Value=".58"/></Trigger>
+    <Trigger Property="IsEnabled" Value="False"><Setter TargetName="box" Property="Opacity" Value=".45"/></Trigger>
+   </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+ </Style>
+</Window.Resources>
+<Grid Background="#F6F8FC">
+<Grid.RowDefinitions><RowDefinition Height="74"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<Border Background="White" BorderThickness="0,0,0,1" BorderBrush="#E0E7F4" Padding="24,0">
+ <DockPanel>
+ <Button DockPanel.Dock="Right" Name="copy" Content="复制总结" Background="#EEEDFF" Foreground="#5149EA" VerticalAlignment="Center"/>
+ <Button DockPanel.Dock="Right" Name="promptToggle" Content="总结提示词" Margin="0,0,9,0" Background="#F3F6FB" VerticalAlignment="Center"/>
+ <Border DockPanel.Dock="Left" Background="#FFF1E9" CornerRadius="13" Height="40" Width="40" Margin="0,0,12,0"><TextBlock FontFamily="Segoe UI Symbol" Text="✳" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="26" Foreground="#C35C34"/></Border>
+ <StackPanel VerticalAlignment="Center" Margin="0,0,12,0"><TextBlock Text="Claude 会议总结" FontWeight="Bold" FontSize="18"/><TextBlock Name="name" FontSize="12" Foreground="#677994" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/></StackPanel>
+ </DockPanel>
+</Border>
+<Border Grid.Row="1" Background="White" CornerRadius="15" BorderThickness="1" BorderBrush="#E2E8F4" Margin="20,16,20,12" Padding="18,14">
+ <StackPanel>
+  <DockPanel>
+   <TextBlock Text="分析范围" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,18,0"/>
+   <Button Name="all" Content="全部发言" Padding="14,7"/>
+   <Button Name="stars" Content="仅星标" Padding="14,7" Margin="8,0,0,0"/>
+   <TextBlock Name="count" Foreground="#617592" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+  </DockPanel>
+  <Border CornerRadius="10" BorderBrush="#E1E8F4" BorderThickness="1" Background="#F9FBFF" Padding="10,8" Margin="0,12,0,0">
+   <Grid>
+    <TextBlock Name="placeholder" Text="可选 · 例如重点分析项目风险、交付期限和待确认的问题" Foreground="#7487A5" VerticalAlignment="Center" Margin="2,0" IsHitTestVisible="False"/>
+    <TextBox Name="focus" Background="Transparent" BorderThickness="0" Padding="0" MaxLength="1000" Foreground="#293955" VerticalContentAlignment="Center"/>
+   </Grid>
+  </Border>
+ </StackPanel>
+</Border>
+<Border Grid.Row="2" Background="White" BorderBrush="#E2E8F4" BorderThickness="1" CornerRadius="15" Margin="20,0" Padding="18,12">
+ <DockPanel>
+  <DockPanel DockPanel.Dock="Top" Margin="0,0,0,9">
+   <Border Name="timeChip" DockPanel.Dock="Right" CornerRadius="9" Background="#F1F3FC" Padding="10,5" Visibility="Collapsed">
+    <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE823;" Foreground="#706ACF" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBlock Name="elapsed" Text="已用时 00:00" Foreground="#494780" FontSize="13"/></StackPanel>
+   </Border>
+   <Button Name="reset" DockPanel.Dock="Right" Foreground="#5149EA" Content="恢复默认" Background="Transparent" Padding="6,5" Visibility="Collapsed"/>
+   <Button Name="switch" DockPanel.Dock="Right" Foreground="#5149EA" Content="预览发送内容" Background="Transparent" Padding="6,5"/>
+   <TextBlock Name="heading" Text="会议总结" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+  </DockPanel>
+  <Grid>
+   <FlowDocumentScrollViewer Name="result" Background="White" VerticalScrollBarVisibility="Auto" IsToolBarVisible="False" IsSelectionEnabled="True"/>
+   <DockPanel Name="prompts" Visibility="Collapsed">
+    <TextBlock DockPanel.Dock="Bottom" Text="更改仅在本次窗口有效。留空将使用默认提示词。" Foreground="#637494" FontSize="12" Margin="0,7,0,0"/>
+    <Border BorderBrush="#DFE6F4" BorderThickness="1" CornerRadius="9" Background="#F9FBFF" Padding="10,7">
+     <TextBox Name="prompt" MaxLength="5000" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Foreground="#293955" BorderThickness="0" Background="Transparent" TextBlock.LineHeight="22"/>
+    </Border>
+   </DockPanel>
+   <Viewbox Name="working" Visibility="Collapsed" StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <StackPanel Width="440" Height="178">
+     <Grid Height="96">
+      <StackPanel Name="bars" HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal"/>
+      <Ellipse Width="88" Height="88" Fill="#FFF7F2"/>
+      <Ellipse Width="70" Height="70" Fill="#FFEEE5"/>
+      <Path Stroke="#DC7450" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M 38,2 A 36,36 0 0 1 74,38" Width="76" Height="76" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+       <Path.RenderTransform><RotateTransform x:Name="orbit"/></Path.RenderTransform>
+      </Path>
+      <Canvas Name="burst" Width="40" Height="40" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+     </Grid>
+     <TextBlock Name="runningTitle" Text="Claude Code 正在总结" HorizontalAlignment="Center" FontSize="19" FontWeight="SemiBold" Margin="0,13,0,6"/>
+     <TextBlock Name="phase" Text="正在启动 Claude Code" HorizontalAlignment="Center" FontSize="14" Foreground="#64779C"/>
+    </StackPanel>
+   </Viewbox>
+   <StackPanel Name="empty" VerticalAlignment="Center" HorizontalAlignment="Center">
+    <TextBlock Text="生成后可在这里查看" FontSize="16" Foreground="#34486A" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+    <TextBlock Text="会议要点   ·   已定事项   ·   待办与时限   ·   风险和分歧" Margin="0,9,0,0" FontSize="13" Foreground="#778BAC" HorizontalAlignment="Center"/>
+   </StackPanel>
+  </Grid>
+ </DockPanel>
+</Border>
+<StackPanel Grid.Row="3" Margin="22,12,22,18">
+ <TextBlock Text="生成时会把所选文字和关注点发送至 Claude CLI 配置的服务，不上传音频。长会议会分批处理，可能消耗多次额度。" TextWrapping="Wrap" FontSize="12.5" LineHeight="19" Foreground="#566881"/>
+ <DockPanel Margin="0,10,0,0">
+  <Button Name="generate" DockPanel.Dock="Right" Background="#5149EA" Foreground="White" FontWeight="SemiBold" Content="发送并生成" Padding="19,10"/>
+  <Button Name="stop" DockPanel.Dock="Right" Content="关闭" Margin="0,0,10,0" Padding="16,10"/>
+  <TextBlock Name="status" VerticalAlignment="Center" Margin="0,0,10,0" FontSize="12.5" Foreground="#546989" TextWrapping="Wrap"/>
+ </DockPanel>
+</StackPanel>
+</Grid></Window>

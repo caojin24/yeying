@@ -1,0 +1,10 @@
+<Viewbox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+<Canvas Width="100" Height="100">
+<Path Fill="#5649EC" Data="M 5,92 L 28,57 C 32,47 36,32 48,22 C 59,13 73,17 79,28 L 93,24 81,34 92,38 78,39 C 77,63 61,80 36,76 L 11,99 21,78 Z"/>
+<Path Fill="#222675" Data="M 4,92 L 29,54 Q 35,39 49,36 Q 62,36 65,45 C 62,58 45,72 27,74 L 11,98 21,77Z"/>
+<Path Fill="#9186FF" Data="M 7,66 Q 21,63 33,49 Q 44,36 60,44 Q 46,67 7,66 Z"/>
+<Path Fill="#FFA949" Data="M 77,28 L 95,23 80,34 94,39 77,39 81,34 Z"/>
+<Ellipse Canvas.Left="61" Canvas.Top="25" Width="7" Height="7" Fill="White"/>
+<Path Stroke="#6256FD" StrokeThickness="5.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M 81,15 L 85,7 M 91,17 L 97,14"/>
+</Canvas></Viewbox>
+
